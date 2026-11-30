@@ -3,7 +3,9 @@
 @{ Layout = null; }
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Boxes – Admin</title><link rel="stylesheet" href="/css/site.css"></head>
 <body><div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div><main class="admin"><h1>Mystery Boxes – panel administratora</h1>
-<section class="panel"><h2>Odkrywanie paczek</h2><p class="hint">Kliknij kafelek wybrany przez widza. Po potwierdzeniu paczka otworzy się na nakładce OBS.</p><p id="result"></p><div id="board" class="board"></div></section>
+<section class="panel"><h2>Odkrywanie paczek</h2><p class="hint">Kliknij kafelek wybrany przez widza. Po potwierdzeniu paczka otworzy się na nakładce OBS.</p><p id="result"></p>
+<div class="board-group subs"><h3>★ SUBSKRYBENCI — paczki 1–12</h3><div id="board1" class="board"></div></div>
+<div class="board-group viewers"><h3>WSZYSCY WIDZOWIE — paczki 13–24</h3><div id="board2" class="board"></div></div></section>
 <section class="panel"><h2>Wygląd widżetu</h2><label>Tytuł <input id="titleInput" value="MYSTERY BOXES"></label><div class="colors"><label>Tło <input id="bg" type="color" value="#071a13"></label><label>Pola <input id="box" type="color" value="#164632"></label><label>Akcent <input id="accent" type="color" value="#54ffae"></label><label>Kolumny (obie strony) <select id="columns"><option value="4">2 + 2</option><option value="6" selected>3 + 3</option><option value="8">4 + 4</option></select></label></div><button onclick="saveSettings()">Zapisz wygląd</button>
 <div class="overlay-link-box"><strong>Widżet OBS</strong><p class="hint">Ten adres dodaj w OBS jako źródło „Przeglądarka” w rozdzielczości 1920×1080 (lub 2560×1440 / 3840×2160). Źródło kamerki umieść pod nakładką, w przezroczystym oknie na środku.</p><div class="overlay-link-row"><input id="overlayUrl" type="url" readonly aria-readonly="true" tabindex="-1" aria-label="Link do overlay OBS"><button onclick="copyOverlayUrl()">Kopiuj link</button><button class="secondary" onclick="openOverlay()">Otwórz overlay ↗</button></div></div></section>
 <section class="panel"><h2>Sponsorzy pod kamerką</h2>
@@ -17,5 +19,8 @@
 <label>Własny dźwięk (MP3, WAV lub OGG, maks. 10 MB)<input id="soundFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg"></label>
 <div class="actions"><button onclick="uploadAnimationSound()">Wgraj i zapisz dźwięk</button><button class="secondary" onclick="resetAnimationSound()">Przywróć domyślny dźwięk</button><button class="secondary" onclick="previewAnimationSound()">Odsłuchaj</button></div>
 <p id="soundStatus" class="hint">Aktualny dźwięk: domyślny</p><audio id="soundPreview" controls style="width:100%;max-width:420px"></audio></section>
-<section class="panel"><h2>24 nagrody</h2><p class="hint">Wszystkie paczki na start mają grafikę prezentu. Możesz zmienić nazwę i wgrać własny obraz.</p><div id="prizes" class="prize-editor"></div><button onclick="action('shuffle')">Przetasuj nagrody</button><button class="secondary" onclick="resetBoxes()">Zakryj wszystkie paczki</button></section>
+<section class="panel"><h2>24 nagrody</h2><p class="hint">Wszystkie paczki na start mają grafikę prezentu. Możesz zmienić nazwę i wgrać własny obraz.</p>
+<h3>Dla subskrybentów (paczki 1–12)</h3><div id="prizes1" class="prize-editor"></div><button onclick="shuffleGroup(1)">Przetasuj nagrody 1–12</button>
+<h3>Dla wszystkich widzów (paczki 13–24)</h3><div id="prizes2" class="prize-editor"></div><button onclick="shuffleGroup(2)">Przetasuj nagrody 13–24</button>
+<hr><button class="secondary" onclick="resetBoxes()">Zakryj wszystkie paczki</button></section>
 </main><script src="/js/admin.js"></script></body></html>

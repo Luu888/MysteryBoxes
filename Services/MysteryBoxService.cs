@@ -37,14 +37,17 @@ public class MysteryBoxService(IDbContextFactory<AppDbContext> factory, IHubCont
         await db.Prizes.ExecuteUpdateAsync(s => s.SetProperty(x => x.IsOpened, false));
         await Notify(); return new { ok = true, message = "Wszystkie paczki są ponownie zakryte." };
     }
-    public async Task<object> ShufflePrizesAsync()
+    // Grupa 1 (paczki 1–12) jest dla subskrybentów, grupa 2 (13–24) dla wszystkich widzów.
+    public async Task<object> ShufflePrizesAsync(int group)
     {
+        if (group is not (1 or 2)) return new { ok = false, message = "Nieprawidłowa grupa nagród." };
+        var (first, last) = group == 1 ? (1, 12) : (13, 24);
         await using var db = await factory.CreateDbContextAsync();
-        var prizes = await db.Prizes.OrderBy(x => x.Number).ToListAsync();
-        if (prizes.Any(x => x.IsOpened)) return new { ok = false, message = "Przetasowanie dostępne tylko wtedy, gdy wszystkie paczki są zakryte." };
+        var prizes = await db.Prizes.Where(x => x.Number >= first && x.Number <= last).OrderBy(x => x.Number).ToListAsync();
+        if (prizes.Any(x => x.IsOpened)) return new { ok = false, message = $"Przetasowanie dostępne tylko wtedy, gdy wszystkie paczki {first}–{last} są zakryte." };
         var shuffled = prizes.OrderBy(_ => Random.Shared.Next()).Select(x => new { x.Name, x.ImageUrl }).ToList();
         for (var i = 0; i < prizes.Count; i++) { prizes[i].Name = shuffled[i].Name; prizes[i].ImageUrl = shuffled[i].ImageUrl; }
-        await db.SaveChangesAsync(); await Notify(); return new { ok = true, message = "Nagrody przetasowane." };
+        await db.SaveChangesAsync(); await Notify(); return new { ok = true, message = $"Przetasowano nagrody {first}–{last}." };
     }
     public async Task<object> UpdatePrizeAsync(PrizeInput input)
     {

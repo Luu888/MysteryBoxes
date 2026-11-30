@@ -21,3 +21,14 @@
 .board .tile:disabled{background:#0a1e16;border-color:#246b4a;cursor:default;font-size:13px}
 .board .tile img{width:40px;height:40px;object-fit:contain}
 .board .tile small{color:#9cb9aa;font-weight:normal}
+
+/* Podział planszy na grupy: subskrybenci (fiolet) i wszyscy widzowie (zieleń) */
+.board-group{margin-top:18px;padding:14px;border:2px solid;border-radius:10px}
+.board-group h3{margin:0 0 12px;font-size:18px}
+.board-group.subs{background:#1d1433;border-color:#a970ff}
+.board-group.subs h3{color:#c9a6ff}
+.board-group.subs .tile{background:#6b35b8;border-color:#c9a6ff}
+.board-group.subs .tile:hover:not(:disabled){box-shadow:0 0 16px #c9a6ff99}
+.board-group.subs .tile:disabled{background:#140e24;border-color:#5b3f8c}
+.board-group.viewers{background:#0c2118;border-color:#54ffae}
+.board-group.viewers h3{color:#54ffae}

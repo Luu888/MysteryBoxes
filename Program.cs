@@ -68,7 +68,7 @@ app.MapGet("/api/state", async (MysteryBoxService svc) => Results.Ok(await svc.G
 
 app.MapPost("/api/admin/open", async (OpenInput input, MysteryBoxService svc) => Results.Ok(await svc.OpenBoxAsync(input.Number)));
 app.MapPost("/api/admin/reset", async (MysteryBoxService svc) => Results.Ok(await svc.ResetBoxesAsync()));
-app.MapPost("/api/admin/shuffle", async (MysteryBoxService svc) => Results.Ok(await svc.ShufflePrizesAsync()));
+app.MapPost("/api/admin/shuffle", async (ShuffleInput input, MysteryBoxService svc) => Results.Ok(await svc.ShufflePrizesAsync(input.Group)));
 app.MapPost("/api/admin/title", async (TitleInput input, MysteryBoxService svc) => Results.Ok(await svc.SetTitleAsync(input.Title)));
 app.MapPost("/api/admin/settings", async (ThemeInput input, MysteryBoxService svc) => Results.Ok(await svc.SetThemeAsync(input)));
 app.MapPost("/api/admin/animation-sound", async (SoundInput input, MysteryBoxService svc) => Results.Ok(await svc.SetAnimationSoundAsync(input.SoundUrl)));
@@ -112,3 +112,4 @@ Application.Run(new TrayApplicationContext(app));
 record TitleInput(string Title);
 record SoundInput(string? SoundUrl);
 record OpenInput(int Number);
+record ShuffleInput(int Group);

@@ -15,7 +15,8 @@
 - Widz wybiera numer paczki, a streamer klika ten kafelek w panelu i potwierdza.
 - Nakładka pokazuje animację otwarcia z dźwiękiem tylko raz. Po odświeżeniu strony otwarte paczki są po prostu widoczne jako otwarte.
 - Otwarta paczka zostaje otwarta do czasu użycia „Zakryj wszystkie paczki”.
-- Przetasowanie jest możliwe tylko, gdy wszystkie paczki są zakryte.
+- Paczki 1–12 są dla subskrybentów, a 13–24 dla wszystkich widzów. Każdą grupę tasuje się osobno, więc nagrody nie przechodzą między grupami.
+- Przetasowanie grupy jest możliwe tylko, gdy wszystkie jej paczki są zakryte.
 
 ## Panel administratora
 - Aplikacja jest lokalna i nie wymaga logowania; nasłuchuje tylko na `localhost`.
