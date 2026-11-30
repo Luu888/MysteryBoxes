@@ -1,7 +1,7 @@
 @page
 @model MysteryBoxes.Pages.AdminModel
 @{ Layout = null; }
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Boxes – Admin</title><link rel="stylesheet" href="/css/site.css"></head>
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Boxes – Admin</title><link rel="stylesheet" href="/css/site.css" asp-append-version="true"></head>
 <body><div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div><main class="admin"><h1>Mystery Boxes – panel administratora</h1>
 <section class="panel"><h2>Odkrywanie paczek</h2><p class="hint">Kliknij kafelek wybrany przez widza. Po potwierdzeniu paczka otworzy się na nakładce OBS.</p><p id="result"></p>
 <div class="board-group subs"><h3>★ SUBSKRYBENCI — paczki 1–12</h3><div id="board1" class="board"></div></div>
@@ -23,4 +23,4 @@
 <h3>Dla subskrybentów (paczki 1–12)</h3><div id="prizes1" class="prize-editor"></div><button onclick="shuffleGroup(1)">Przetasuj nagrody 1–12</button>
 <h3>Dla wszystkich widzów (paczki 13–24)</h3><div id="prizes2" class="prize-editor"></div><button onclick="shuffleGroup(2)">Przetasuj nagrody 13–24</button>
 <hr><button class="secondary" onclick="resetBoxes()">Zakryj wszystkie paczki</button></section>
-</main><script src="/js/admin.js"></script></body></html>
+</main><script src="/js/admin.js" asp-append-version="true"></script></body></html>
