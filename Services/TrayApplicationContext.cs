@@ -15,7 +15,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         var menu = new ContextMenuStrip();
 
         // Informacja o aplikacji
-        var infoItem = new ToolStripMenuItem("MysteryBoxes")
+        var infoItem = new ToolStripMenuItem($"MysteryBoxes {MysteryBoxes.Services.AutoUpdater.CurrentVersionText}")
         {
             Enabled = false
         };

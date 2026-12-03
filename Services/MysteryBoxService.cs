@@ -17,6 +17,7 @@ public class MysteryBoxService(IDbContextFactory<AppDbContext> factory, IHubCont
             animationSoundUrl = ev?.AnimationSoundUrl ?? "/sounds/reveal.mp3",
             sponsors = (ev?.SponsorImages ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries),
             sponsorText = ev?.SponsorText ?? "",
+            checkForUpdates = ev?.CheckForUpdates ?? true, appVersion = AutoUpdater.CurrentVersionText,
             prizes = await db.Prizes.OrderBy(x => x.Number).Select(x => new { x.Number, x.Name, x.ImageUrl, x.IsOpened }).ToListAsync()
         };
     }
@@ -89,6 +90,13 @@ public class MysteryBoxService(IDbContextFactory<AppDbContext> factory, IHubCont
         ev.SponsorImages = string.Join('\n', (input.Images ?? []).Where(x => x.StartsWith("/uploads/") && !x.Contains('\n')));
         ev.SponsorText = input.Text?.Trim() ?? "";
         await db.SaveChangesAsync(); await Notify(); return new { ok = true, message = "Zapisano sponsorów." };
+    }
+    public async Task<object> SetCheckForUpdatesAsync(bool enabled)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var ev = await EnsureEvent(db); ev.CheckForUpdates = enabled;
+        await db.SaveChangesAsync();
+        return new { ok = true, message = enabled ? "Sprawdzanie aktualizacji włączone (przy następnym uruchomieniu)." : "Sprawdzanie aktualizacji wyłączone." };
     }
     private static string ValidColor(string? value, string fallback) =>
         !string.IsNullOrWhiteSpace(value) && System.Text.RegularExpressions.Regex.IsMatch(value, "^#[0-9a-fA-F]{6}$") ? value : fallback;

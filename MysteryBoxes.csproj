@@ -6,6 +6,8 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UserSecretsId>485d9cc4-ba6a-43be-8ef9-6c63e88eeb52</UserSecretsId>
+		<!-- Przed każdym releasem podbij wersję; tag releasu na GitHubie musi jej odpowiadać (np. 1.3.0). -->
+		<Version>1.3.0</Version>
 		<ApplicationIcon>wwwroot/images/favicon.ico</ApplicationIcon>
 	</PropertyGroup>
 

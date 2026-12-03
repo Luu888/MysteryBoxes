@@ -15,6 +15,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(o =>
 builder.Services.AddSingleton<MysteryBoxService>();
 
 var app = builder.Build();
+var checkForUpdates = true;
 
 using (var scope = app.Services.CreateScope())
 {
@@ -36,6 +37,8 @@ using (var scope = app.Services.CreateScope())
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN SponsorImages TEXT NOT NULL DEFAULT ''");
     if (!columns.Contains("SponsorText"))
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN SponsorText TEXT NOT NULL DEFAULT ''");
+    if (!columns.Contains("CheckForUpdates"))
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN CheckForUpdates INTEGER NOT NULL DEFAULT 1");
 
     if (!await db.Events.AnyAsync())
         db.Events.Add(new DrawEvent { Title = "MYSTERY BOXES", IsActive = true });
@@ -45,6 +48,15 @@ using (var scope = app.Services.CreateScope())
             db.Prizes.Add(new Prize { Number = i, Name = $"Mystery Box {i}", ImageUrl = "/images/gift.svg", IsOpened = false });
     }
     await db.SaveChangesAsync();
+    checkForUpdates = (await db.Events.AsNoTracking().FirstOrDefaultAsync(x => x.IsActive))?.CheckForUpdates ?? true;
+}
+
+// Autoaktualizacja przed startem serwera – nowa wersja po restarcie sama wykona migracje na istniejącej bazie.
+AutoUpdater.CleanupOldFilesInBackground();
+if (checkForUpdates && await AutoUpdater.CheckAndUpdateAsync(args, builder.Configuration.GetConnectionString("Default")))
+{
+    await app.DisposeAsync();
+    return;
 }
 
 // Bez logowania: odrzucamy zapisy wysyłane z innych stron otwartych w przeglądarce na tym komputerze.
@@ -72,7 +84,8 @@ app.MapPost("/api/admin/shuffle", async (ShuffleInput input, MysteryBoxService s
 app.MapPost("/api/admin/title", async (TitleInput input, MysteryBoxService svc) => Results.Ok(await svc.SetTitleAsync(input.Title)));
 app.MapPost("/api/admin/settings", async (ThemeInput input, MysteryBoxService svc) => Results.Ok(await svc.SetThemeAsync(input)));
 app.MapPost("/api/admin/animation-sound", async (SoundInput input, MysteryBoxService svc) => Results.Ok(await svc.SetAnimationSoundAsync(input.SoundUrl)));
-app.MapPost("/api/admin/sponsors", async (SponsorsInput input, MysteryBoxService svc) => Results.Ok(await svc.SetSponsorsAsync(input)));
+app.MapPost("/api/admin/updates", async (UpdatesInput input, MysteryBoxService svc) => Results.Ok(await svc.SetCheckForUpdatesAsync(input.Enabled)));
+app.MapPost("/api/admin/sponsors",async (SponsorsInput input, MysteryBoxService svc) => Results.Ok(await svc.SetSponsorsAsync(input)));
 app.MapPost("/api/admin/upload-sound", async (HttpRequest req, IWebHostEnvironment env) =>
 {
     if (!req.HasFormContentType) return Results.BadRequest("Wymagany multipart/form-data.");
@@ -113,3 +126,4 @@ record TitleInput(string Title);
 record SoundInput(string? SoundUrl);
 record OpenInput(int Number);
 record ShuffleInput(int Group);
+record UpdatesInput(bool Enabled);

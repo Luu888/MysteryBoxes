@@ -53,6 +53,7 @@ async function load(){
  sponsors=v.sponsors;$('sponsorText').value=v.sponsorText;renderSponsors();
  $('soundPreview').src=v.animationSoundUrl||'/sounds/reveal.mp3';$('soundStatus').textContent='Aktualny dźwięk: '+(v.animationSoundUrl||'/sounds/reveal.mp3');
  $('overlayUrl').value=location.origin+'/Overlay';
+ $('checkForUpdates').checked=v.checkForUpdates!==false;$('appVersion').textContent='Zainstalowana wersja: '+(v.appVersion||'?');
  renderPrizes(v.prizes);renderBoard(v);
 }
 load().catch(e=>$('result').textContent=e.message);setInterval(()=>loadBoard().catch(()=>{}),3000);
@@ -65,5 +66,6 @@ async function uploadAnimationSound(){try{const file=$('soundFile').files[0];if(
 async function resetAnimationSound(){try{await api('/api/admin/animation-sound',{soundUrl:'/sounds/reveal.mp3'});$('soundPreview').src='/sounds/reveal.mp3';$('soundStatus').textContent='Aktualny dźwięk: domyślny';$('result').textContent='Przywrócono domyślny dźwięk.';toast('Przywrócono domyślny dźwięk.');await load()}catch(e){$('result').textContent=e.message;toast(e.message,'error')}}
 function previewAnimationSound(){const a=$('soundPreview');if(!a.src)a.src=adminState?.animationSoundUrl||'/sounds/reveal.mp3';a.play().catch(()=>{$('result').textContent='Nie udało się odtworzyć dźwięku.'})}
 
+async function saveUpdates(){try{const d=await api('/api/admin/updates',{enabled:$('checkForUpdates').checked});toast(d.message)}catch(e){toast(e.message,'error')}}
 function openOverlay(){window.open(location.origin+'/Overlay','_blank','noopener,noreferrer')}
 async function copyOverlayUrl(){const url=location.origin+'/Overlay';try{await navigator.clipboard.writeText(url);$('result').textContent='Skopiowano link do OBS.'}catch{$('overlayUrl').select();document.execCommand('copy');$('result').textContent='Skopiowano link do OBS.'}toast('Skopiowano link do OBS.')}

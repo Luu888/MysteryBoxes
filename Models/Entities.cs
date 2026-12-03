@@ -18,6 +18,7 @@ public class DrawEvent
     public string AnimationSoundUrl { get; set; } = "/sounds/reveal.mp3";
     public string SponsorImages { get; set; } = ""; // adresy logotypów, po jednym w linii
     public string SponsorText { get; set; } = "";
+    public bool CheckForUpdates { get; set; } = true; // sprawdzanie aktualizacji przy starcie aplikacji
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public bool IsActive { get; set; } = true;
 }
