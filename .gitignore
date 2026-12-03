@@ -1,105 +1,61 @@
-# =========================
+# .NET build
+**/bin/
+**/obj/
+**/Debug/
+**/Release/
+**/DebugPublic/
+**/ReleasePublic/
+**/publish/
+**/artifacts/
+
 # Visual Studio
-# =========================
-
 .vs/
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
+**/.vs/
 
-
-# =========================
-# Build results
-# =========================
-
-[Bb]in/
-[Oo]bj/
-
-# Test results
-[Tt]est[Rr]esults/
-*.trx
-
-
-# =========================
-# Publish
-# =========================
-
-publish/
-[Pp]ublish/
-
-
-# =========================
-# Rider / JetBrains
-# =========================
-
+# JetBrains
 .idea/
-*.sln.iml
+**/.idea/
 
-
-# =========================
 # VS Code
-# =========================
-
 .vscode/
 
+**/.cache/
+.cache/
+**/Temp/
+**/temp/
+**/tmp/
+*.cache
+*.tmp
+*.bak
+*.old
 
-# =========================
-# Logs
-# =========================
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+*.class
+*.nupkg
+*.snupkg
 
-*.log
-
-
-# =========================
-# OS files
-# =========================
-
-.DS_Store
-Thumbs.db
-
-
-# =========================
-# ASP.NET Core
-# =========================
-
-appsettings.Development.json
-
-# User secrets
-secrets.json
-
-
-# =========================
-# Database
-# =========================
-
-# SQLite database
 *.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite3
+*.log
+**/logs/
+**/Logs/
 
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.*
+!.env.example
 
-# =========================
-# Generated files
-# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
 
-Generated/
-*.cache
-
-
-# =========================
-# NuGet
-# =========================
-
-*.nupkg
-*.snupkg
-.nuget/
-
-
-# =========================
-# Temporary files
-# =========================
-
-*.tmp
-*.temp
-*.bak
+wwwroot/uploads/
+wwwroot/audio/uploads/

@@ -1,55 +1,21 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using MysteryBoxes.Data;
 using MysteryBoxes.Models;
 using MysteryBoxes.Services;
+using System.Windows.Forms;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Mystery Boxes zawsze działa lokalnie przez HTTP na porcie 57286.
-// Ten sam adres jest używany przez Twitch OAuth RedirectUri.
 builder.WebHost.UseUrls("http://localhost:57286");
-builder.Services.AddRazorPages(options =>
-{
-    // Zabezpieczamy cały panel administracyjny konwencją Razor Pages.
-    // Logowanie pozostaje publiczne, aby można było uzyskać cookie administratora.
-    options.Conventions.AuthorizePage("/Admin");
-    options.Conventions.AllowAnonymousToPage("/Login");
-});
+builder.Services.AddRazorPages();
 builder.Services.AddSignalR();
-builder.Services.AddHttpClient();
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(o =>
-    {
-        o.LoginPath = "/Login";
-        o.AccessDeniedPath = "/Login";
-        o.Events.OnRedirectToLogin = context =>
-        {
-            if (context.Request.Path.StartsWithSegments("/api"))
-            {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return Task.CompletedTask;
-            }
-            context.Response.Redirect(context.RedirectUri);
-            return Task.CompletedTask;
-        };
-        o.Cookie.Name = "MysteryBoxes.Admin";
-        o.Cookie.HttpOnly = true;
-        o.Cookie.SameSite = SameSiteMode.Strict;
-        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-        o.ExpireTimeSpan = TimeSpan.FromHours(12);
-        o.SlidingExpiration = true;
-    });
-builder.Services.AddAuthorization();
-builder.Services.Configure<TwitchOptions>(builder.Configuration.GetSection("Twitch"));
 builder.Services.AddDbContextFactory<AppDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
-builder.Services.AddSingleton<TwitchChatService>();
 builder.Services.AddSingleton<MysteryBoxService>();
-builder.Services.AddSingleton<TwitchTokenService>();
-builder.Services.AddHostedService<TwitchEventSubService>();
 
 var app = builder.Build();
+var checkForUpdates = true;
 
 using (var scope = app.Services.CreateScope())
 {
@@ -67,6 +33,12 @@ using (var scope = app.Services.CreateScope())
     }
     if (!columns.Contains("AnimationSoundUrl"))
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN AnimationSoundUrl TEXT NOT NULL DEFAULT '/sounds/reveal.mp3'");
+    if (!columns.Contains("SponsorImages"))
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN SponsorImages TEXT NOT NULL DEFAULT ''");
+    if (!columns.Contains("SponsorText"))
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN SponsorText TEXT NOT NULL DEFAULT ''");
+    if (!columns.Contains("CheckForUpdates"))
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE Events ADD COLUMN CheckForUpdates INTEGER NOT NULL DEFAULT 1");
 
     if (!await db.Events.AnyAsync())
         db.Events.Add(new DrawEvent { Title = "MYSTERY BOXES", IsActive = true });
@@ -76,28 +48,44 @@ using (var scope = app.Services.CreateScope())
             db.Prizes.Add(new Prize { Number = i, Name = $"Mystery Box {i}", ImageUrl = "/images/gift.svg", IsOpened = false });
     }
     await db.SaveChangesAsync();
+    checkForUpdates = (await db.Events.AsNoTracking().FirstOrDefaultAsync(x => x.IsActive))?.CheckForUpdates ?? true;
 }
 
+// Autoaktualizacja przed startem serwera – nowa wersja po restarcie sama wykona migracje na istniejącej bazie.
+AutoUpdater.CleanupOldFilesInBackground();
+if (checkForUpdates && await AutoUpdater.CheckAndUpdateAsync(args, builder.Configuration.GetConnectionString("Default")))
+{
+    await app.DisposeAsync();
+    return;
+}
+
+// Bez logowania: odrzucamy zapisy wysyłane z innych stron otwartych w przeglądarce na tym komputerze.
+app.Use(async (context, next) =>
+{
+    var origin = context.Request.Headers.Origin.ToString();
+    if (!HttpMethods.IsGet(context.Request.Method) && origin.Length > 0
+        && origin != $"{context.Request.Scheme}://{context.Request.Host}")
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return;
+    }
+    await next();
+});
 app.UseStaticFiles();
 app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.MapRazorPages();
 app.MapHub<MysteryHub>("/mysteryHub");
 app.MapGet("/api/state", async (MysteryBoxService svc) => Results.Ok(await svc.GetStateAsync()));
-app.MapGet("/api/admin/state", async (MysteryBoxService svc) => Results.Ok(await svc.GetAdminStateAsync())).RequireAuthorization();
 
-app.MapPost("/api/admin/start", async (MysteryBoxService svc) => Results.Ok(await svc.StartSignupsAsync())).RequireAuthorization();
-app.MapPost("/api/admin/close", async (MysteryBoxService svc) => Results.Ok(await svc.CloseSignupsAsync())).RequireAuthorization();
-app.MapPost("/api/admin/draw", async (MysteryBoxService svc) => Results.Ok(await svc.DrawWinnerAsync())).RequireAuthorization();
-app.MapPost("/api/admin/cancel-round", async (MysteryBoxService svc) => Results.Ok(await svc.CancelRoundAsync())).RequireAuthorization();
-app.MapPost("/api/admin/new-event", async (MysteryBoxService svc) => Results.Ok(await svc.NewEventAsync())).RequireAuthorization();
-app.MapPost("/api/admin/shuffle", async (MysteryBoxService svc) => Results.Ok(await svc.ShufflePrizesAsync())).RequireAuthorization();
-app.MapPost("/api/admin/title", async (TitleInput input, MysteryBoxService svc) => Results.Ok(await svc.SetTitleAsync(input.Title))).RequireAuthorization();
-app.MapPost("/api/admin/settings", async (ThemeInput input, MysteryBoxService svc) => Results.Ok(await svc.SetThemeAsync(input))).RequireAuthorization();
-app.MapPost("/api/admin/subluck", async (SubLuckInput input, MysteryBoxService svc) => Results.Ok(await svc.SetSubLuckAsync(input.Multiplier))).RequireAuthorization();
-app.MapPost("/api/admin/animation-sound", async (SoundInput input, MysteryBoxService svc) => Results.Ok(await svc.SetAnimationSoundAsync(input.SoundUrl))).RequireAuthorization();
+app.MapPost("/api/admin/open", async (OpenInput input, MysteryBoxService svc) => Results.Ok(await svc.OpenBoxAsync(input.Number)));
+app.MapPost("/api/admin/reset", async (MysteryBoxService svc) => Results.Ok(await svc.ResetBoxesAsync()));
+app.MapPost("/api/admin/shuffle", async (ShuffleInput input, MysteryBoxService svc) => Results.Ok(await svc.ShufflePrizesAsync(input.Group)));
+app.MapPost("/api/admin/title", async (TitleInput input, MysteryBoxService svc) => Results.Ok(await svc.SetTitleAsync(input.Title)));
+app.MapPost("/api/admin/settings", async (ThemeInput input, MysteryBoxService svc) => Results.Ok(await svc.SetThemeAsync(input)));
+app.MapPost("/api/admin/animation-sound", async (SoundInput input, MysteryBoxService svc) => Results.Ok(await svc.SetAnimationSoundAsync(input.SoundUrl)));
+app.MapPost("/api/admin/updates", async (UpdatesInput input, MysteryBoxService svc) => Results.Ok(await svc.SetCheckForUpdatesAsync(input.Enabled)));
+app.MapPost("/api/admin/sponsors",async (SponsorsInput input, MysteryBoxService svc) => Results.Ok(await svc.SetSponsorsAsync(input)));
 app.MapPost("/api/admin/upload-sound", async (HttpRequest req, IWebHostEnvironment env) =>
 {
     if (!req.HasFormContentType) return Results.BadRequest("Wymagany multipart/form-data.");
@@ -112,8 +100,8 @@ app.MapPost("/api/admin/upload-sound", async (HttpRequest req, IWebHostEnvironme
     var name = $"{Guid.NewGuid():N}{ext}";
     await using (var stream = File.Create(Path.Combine(folder, name))) await file.CopyToAsync(stream);
     return Results.Ok(new { url = "/uploads/sounds/" + name });
-}).RequireAuthorization();
-app.MapPost("/api/admin/prizes", async (PrizeInput input, MysteryBoxService svc) => Results.Ok(await svc.UpdatePrizeAsync(input))).RequireAuthorization();
+});
+app.MapPost("/api/admin/prizes", async (PrizeInput input, MysteryBoxService svc) => Results.Ok(await svc.UpdatePrizeAsync(input)));
 app.MapPost("/api/admin/upload", async (HttpRequest req, IWebHostEnvironment env, MysteryBoxService svc) =>
 {
     if (!req.HasFormContentType) return Results.BadRequest("Wymagany multipart/form-data.");
@@ -128,26 +116,14 @@ app.MapPost("/api/admin/upload", async (HttpRequest req, IWebHostEnvironment env
     var name = $"{Guid.NewGuid():N}{ext}";
     await using (var stream = File.Create(Path.Combine(folder, name))) await file.CopyToAsync(stream);
     return Results.Ok(new { url = "/uploads/" + name });
-}).RequireAuthorization();
+});
 
-app.MapGet("/twitch/connect", TwitchOAuth.Connect);
-app.MapGet("/twitch/callback", TwitchOAuth.Callback);
-app.MapPost("/api/admin/twitch/disconnect", async (TwitchTokenService tokens) => { await tokens.DeleteAsync(); return Results.Ok(new { ok = true }); }).RequireAuthorization();
-app.MapGet("/api/admin/twitch/status", async (TwitchTokenService tokens) =>
-{
-    var a = await tokens.GetAsync();
-    return Results.Ok(new { connected = a is not null, name = a?.DisplayName, expiresAt = a?.ExpiresAt });
-}).RequireAuthorization();
+await app.StartAsync();
 
-app.MapPost("/api/chat/join", async (JoinInput input, MysteryBoxService svc) =>
-    Results.Ok(new { joined = await svc.JoinAsync(input.TwitchUserId, input.UserName) }));
-app.MapPost("/api/chat/choose", async (ChooseInput input, MysteryBoxService svc) =>
-    Results.Ok(await svc.ChooseBoxAsync(input.Number, input.TwitchUserId, input.UserName)));
-
-app.Run();
+Application.Run(new TrayApplicationContext(app));
 
 record TitleInput(string Title);
-record SubLuckInput(int Multiplier);
 record SoundInput(string? SoundUrl);
-record JoinInput(string TwitchUserId, string UserName);
-record ChooseInput(int Number, string TwitchUserId, string UserName);
+record OpenInput(int Number);
+record ShuffleInput(int Group);
+record UpdatesInput(bool Enabled);
