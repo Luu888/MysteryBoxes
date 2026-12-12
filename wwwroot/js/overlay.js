@@ -7,14 +7,15 @@ if(!window.obsstudio)document.body.classList.add('preview');
 function renderBoxes(id,prizes,columns){
  const grid=document.getElementById(id);grid.dataset.columns=columns;grid.innerHTML='';
  grid.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;grid.style.gridTemplateRows=`repeat(${Math.ceil(prizes.length/columns)},minmax(0,1fr))`;
- for(const p of prizes){const d=document.createElement('div');d.className='box'+(p.isOpened?' opened':'');
+ const type=id==='boxesLeft'?'★ SUB':'WIDZ';
+ prizes.forEach((p,index)=>{const d=document.createElement('div');d.className='box'+(p.isOpened?' opened':'');d.style.setProperty('--delay',`${Math.min(index,11)*45}ms`);
   if(p.isOpened){const img=document.createElement('img');img.src=p.imageUrl||'/images/gift.svg';img.alt=p.name;const name=document.createElement('span');name.className='prize-name';name.textContent=p.name;d.append(img,name)}
-  else{const n=document.createElement('span');n.className='number';n.textContent=p.number;d.append(n)}
-  grid.append(d)}
+  else{const n=document.createElement('span');n.className='number';n.textContent=p.number;const label=document.createElement('span');label.className='box-type';label.textContent=type;d.append(n,label)}
+  grid.append(d)})
 }
 function renderSponsors(images,text){
  document.getElementById('sponsors').hidden=!images.length&&!text;
- document.getElementById('sponsorText').textContent=text;
+ document.getElementById('sponsorText').textContent=text||'SPONSORZY TRANSMISJI';
  const host=document.getElementById('sponsorLogos');host.innerHTML='';
  const n=images.length;host.style.gridTemplateColumns=`repeat(${n<=1?1:n<=4?2:n<=9?3:4},minmax(0,1fr))`;
  for(const url of images){const img=document.createElement('img');img.src=url;img.alt='';host.append(img)}

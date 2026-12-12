@@ -10,17 +10,36 @@
 </head>
 <body>
 <main id="stage" class="stage">
-    <div class="stage-bg"></div>
+    <div class="stage-bg" aria-hidden="true">
+        <div class="bg-glow bg-glow-left"></div>
+        <div class="bg-glow bg-glow-right"></div>
+        <div class="bg-lines"></div>
+        <div class="bg-stars"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
 
-    <section id="boxesLeft" class="boxes left"></section>
-    <section id="boxesRight" class="boxes right"></section>
+    <section id="boxesLeft" class="boxes left" aria-label="Nagrody dla subskrybentów"></section>
+    <section id="boxesRight" class="boxes right" aria-label="Nagrody dla widzów"></section>
 
-    <header class="title"><h1 id="title">MYSTERY BOXES</h1></header>
-    <div class="camera"><span>KAMERA OBS<small>720 × 405 • X 600, Y 170</small></span></div>
+    <div class="side-label side-label-left"><span>NAGRODY DLA SUBÓW</span></div>
+    <div class="side-label side-label-right"><span>NAGRODY DLA WIDZÓW</span></div>
+
+    <header class="title">
+        <div class="title-mark">24</div>
+        <div class="title-copy"><h1 id="title">MYSTERY BOXES</h1><p>WYBIERZ SWOJĄ NIESPODZIANKĘ</p></div>
+    </header>
+
+    <div class="camera-frame">
+        <div class="camera"><span>KAMERA OBS<small>OBS CAMERA</small></span></div>
+        <div class="camera-corner camera-corner-tl"></div>
+        <div class="camera-corner camera-corner-tr"></div>
+        <div class="camera-corner camera-corner-bl"></div>
+        <div class="camera-corner camera-corner-br"></div>
+    </div>
+    <div class="streamer-name"><span class="name-dot"></span><span>MASKED</span></div>
+
     <section id="sponsors" class="sponsors" hidden>
-        <h2>SPONSORZY</h2>
         <div id="sponsorLogos" class="sponsor-logos"></div>
-        <p id="sponsorText"></p>
+        <p id="sponsorText">SPONSORZY TRANSMISJI</p>
     </section>
 
     <div id="reveal" class="reveal" aria-hidden="true">
